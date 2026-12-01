@@ -1,6 +1,6 @@
-package com.restaurant.management.repository;
+package com.restaurant.restaurant_management.repository;
 
-import com.restaurant.management.entity.Customer;
+import com.restaurant.restaurant_management.entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CustomerRepository

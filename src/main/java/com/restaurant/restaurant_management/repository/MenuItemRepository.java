@@ -1,4 +1,4 @@
-package com.restaurant.management.repository;
+package com.restaurant.restaurant_management.repository;
 
 import com.restaurant.management.entity.MenuItem;
 import org.springframework.data.jpa.repository.JpaRepository;
