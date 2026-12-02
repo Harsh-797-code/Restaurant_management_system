@@ -1,6 +1,6 @@
 package com.restaurant.restaurant_management.controller;
 
-import com.restaurant.restaurant_management.dto.ReservationRequest;
+//import com.restaurant.restaurant_management.dto.ReservationRequest;
 import com.restaurant.restaurant_management.entity.Reservation;
 import com.restaurant.restaurant_management.service.ReservationService;
 
