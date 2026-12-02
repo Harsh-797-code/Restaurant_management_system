@@ -143,4 +143,34 @@ public class ReservationService {
 
         return repository.save(existing);
     }
+
+    // Check-in customer
+    public Reservation checkIn(Long id) {
+
+        Reservation existing = getReservationById(id);
+
+        if (!"BOOKED".equalsIgnoreCase(existing.getStatus())) {
+            throw new RuntimeException(
+                    "Only booked reservations can be checked in");
+        }
+
+        existing.setStatus("CHECKED_IN");
+
+        return repository.save(existing);
+    }
+
+    // Delete reservation
+    public void deleteReservation(Long id) {
+
+        Reservation existing = getReservationById(id);
+
+        repository.delete(existing);
+    }
+
+    // Get reservations by date
+    public List<Reservation> getReservationsByDate(
+            java.time.LocalDate date) {
+
+        return repository.findByReservationDate(date);
+    }
 }
