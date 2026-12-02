@@ -42,10 +42,10 @@ public class ReservationController {
     // 3. POST - Create reservation
     @PostMapping
     public ResponseEntity<Reservation> createReservation(
-            @Valid @RequestBody ReservationRequest request) {
+            @RequestBody Reservation reservation) {
 
         Reservation savedReservation =
-                service.createReservation(request);
+                service.createReservation(reservation);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedReservation);
@@ -55,10 +55,10 @@ public class ReservationController {
     @PutMapping("/{id}")
     public ResponseEntity<Reservation> updateReservation(
             @PathVariable Long id,
-            @Valid @RequestBody ReservationRequest request) {
+            @RequestBody Reservation reservation) {
 
         return ResponseEntity.ok(
-                service.updateReservation(id, request));
+                service.updateReservation(id, reservation));
     }
 
     // 5. DELETE - Delete reservation

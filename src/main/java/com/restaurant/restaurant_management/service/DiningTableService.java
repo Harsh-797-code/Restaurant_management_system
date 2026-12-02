@@ -60,4 +60,8 @@ public class DiningTableService {
 
         repository.delete(existing);
     }
+    // Get all active dining tables
+    public List<DiningTable> getActiveTables() {
+        return repository.findByTableStatus("ACTIVE");
+    }
 }

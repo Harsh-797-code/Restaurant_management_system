@@ -20,6 +20,12 @@ public class CustomerService {
     }
 
     public Customer createCustomer(Customer customer) {
+
+        if (repository.existsByPhone(customer.getPhone())) {
+            throw new RuntimeException(
+                    "Phone number already registered");
+        }
+
         return repository.save(customer);
     }
 
@@ -45,5 +51,12 @@ public class CustomerService {
         Customer existing = getCustomerById(id);
 
         repository.delete(existing);
+    }
+    // Search customer using phone number
+    public Customer searchByPhone(String phone) {
+
+        return repository.findByPhone(phone)
+                .orElseThrow(() ->
+                        new RuntimeException("Customer not found"));
     }
 }
