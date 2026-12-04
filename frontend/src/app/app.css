@@ -1,0 +1,31 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.main-content {
+  margin-left: 250px;
+  min-height: 100vh;
+  padding: 25px;
+  background: #f4f6f9;
+}
+
+@media (max-width: 700px) {
+  .main-content {
+    margin-left: 200px;
+    padding: 12px;
+  }
+}

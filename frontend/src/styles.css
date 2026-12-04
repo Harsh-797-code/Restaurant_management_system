@@ -1,0 +1,79 @@
+
+/* GLOBAL RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: #f4f6fa;
+  color: #263238;
+}
+
+/* COMMON PAGE ELEMENTS */
+h1, h2, h3 {
+  color: #263238;
+  font-weight: 600;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+/* COMMON FORM FIELDS */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+/* COMMON TABLE STYLING */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th {
+  background-color: #eef2f7;
+  color: #37474f;
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 13px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e5e9ef;
+}
+
+tr:hover td {
+  background-color: #f8fafc;
+}
+
+/* COMMON BUTTON HOVER */
+button:hover {
+  opacity: 0.88;
+}
+
+/* RESPONSIVE TABLE SUPPORT */
+@media (max-width: 768px) {
+  table {
+    min-width: 600px;
+  }
+}

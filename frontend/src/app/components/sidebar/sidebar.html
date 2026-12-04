@@ -1,0 +1,43 @@
+
+<aside class="sidebar">
+
+  <div class="sidebar-header">
+    <h2>Restaurant MS</h2>
+    <p>Management System</p>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <a routerLink="/dashboard"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }">
+      <span>▦</span> Dashboard
+    </a>
+
+    <a routerLink="/customers" routerLinkActive="active">
+      <span>♙</span> Customers
+    </a>
+
+    <a routerLink="/menu-categories" routerLinkActive="active">
+      <span>☷</span> Menu Categories
+    </a>
+
+    <a routerLink="/menu-items" routerLinkActive="active">
+      <span>🍽</span> Menu Items
+    </a>
+
+    <a routerLink="/dining-tables" routerLinkActive="active">
+      <span>▤</span> Dining Tables
+    </a>
+
+    <a routerLink="/reservations" routerLinkActive="active">
+      <span>▣</span> Reservations
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <p>Restaurant Management</p>
+  </div>
+
+</aside>
