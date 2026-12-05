@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DiningTable as DiningTableService } from '../../services/dining-table';
@@ -23,71 +23,86 @@ export class DiningTable implements OnInit {
 
   editingTableId: number | null = null;
   loading = false;
+  saving = false;
   errorMessage = '';
   successMessage = '';
 
-  constructor(private diningTableService: DiningTableService) {}
+  constructor(
+    private diningTableService: DiningTableService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadTables();
   }
 
   loadTables(): void {
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading = true;
+  this.errorMessage = '';
 
-    this.diningTableService.getAllTables().subscribe({
-      next: (data) => {
-        this.diningTables = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load dining tables.';
-        this.loading = false;
-      }
-    });
-  }
+  this.diningTableService.getAllTables().subscribe({
+    next: (data) => {
+      this.diningTables = data;
+      console.log('Dining tables received:', data);
+console.log('Number of tables:', this.diningTables.length);
+      this.loading = false;
+      this.cdr.detectChanges();
+    },
+    error: () => {
+      this.errorMessage = 'Unable to load dining tables.';
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  });
+}
+
 
   saveTable(): void {
-    if (
-      !this.tableForm.tableNumber.trim() ||
-      this.tableForm.seatingCapacity <= 0 ||
-      !this.tableForm.sectionName.trim()
-    ) {
-      this.errorMessage = 'Please enter all required table details.';
-      return;
-    }
-
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    if (this.editingTableId === null) {
-      this.diningTableService.createTable(this.tableForm).subscribe({
-        next: () => {
-          this.successMessage = 'Dining table added successfully!';
-          this.resetForm();
-          this.loadTables();
-        },
-        error: () => {
-          this.errorMessage = 'Unable to add dining table.';
-        }
-      });
-    } else {
-      this.diningTableService.updateTable(
-        this.editingTableId,
-        this.tableForm
-      ).subscribe({
-        next: () => {
-          this.successMessage = 'Dining table updated successfully!';
-          this.resetForm();
-          this.loadTables();
-        },
-        error: () => {
-          this.errorMessage = 'Unable to update dining table.';
-        }
-      });
-    }
+  if (this.saving) {
+    return;
   }
+
+  if (
+    !this.tableForm.tableNumber.trim() ||
+    this.tableForm.seatingCapacity <= 0 ||
+    !this.tableForm.sectionName.trim()
+  ) {
+    this.errorMessage = 'Please enter all required table details.';
+    this.successMessage = '';
+    return;
+  }
+
+  this.errorMessage = '';
+  this.successMessage = '';
+  this.saving = true;
+
+  const isEditing = this.editingTableId !== null;
+
+  const request = isEditing
+    ? this.diningTableService.updateTable(
+        this.editingTableId!,
+        this.tableForm
+      )
+    : this.diningTableService.createTable(this.tableForm);
+
+  request.subscribe({
+    next: () => {
+      this.successMessage = isEditing
+        ? 'Dining table updated successfully!'
+        : 'Dining table added successfully!';
+
+      this.saving = false;
+      this.resetForm();
+      this.loadTables();
+    },
+
+    error: (error) => {
+  this.saving = false;
+  this.errorMessage =
+    error.error?.message || 'Unable to save dining table.';
+}
+  });
+}
 
   editTable(table: any): void {
     this.editingTableId = table.tableId;

@@ -63,9 +63,15 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="save-btn"[disabled]="loading">
-          {{ editingCustomerId === null ? 'Add Customer' : 'Update Customer' }}
-        </button>
+        <button type="submit" class="save-btn" [disabled]="saving">
+  {{
+    saving
+      ? 'Saving...'
+      : (editingCustomerId === null ? 'Add Customer' : 'Update Customer')
+  }}
+</button>
+
+
 
         <button
           type="button"

@@ -39,9 +39,9 @@ public class ReservationService {
         }
 
         // Check whether table is active
-        if (!"ACTIVE".equalsIgnoreCase(table.getTableStatus())) {
-            throw new RuntimeException("Table is inactive");
-        }
+        if (!"true".equalsIgnoreCase(table.getTableStatus())) {
+    throw new RuntimeException("Table is inactive");
+}
 
         // Check guest count
         if (reservation.getGuestCount() == null ||

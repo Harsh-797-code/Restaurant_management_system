@@ -53,9 +53,13 @@
       </div>
 
       <div class="button-group">
-        <button type="submit" [disabled]="loading">
-          {{ editingTableId === null ? 'Add Table' : 'Update Table' }}
-        </button>
+        <button type="submit" class="save-btn" [disabled]="saving">
+  {{
+    saving
+      ? 'Saving...'
+      : (editingTableId === null ? 'Add Table' : 'Update Table')
+  }}
+</button>
 
         <button
           type="button"
@@ -111,6 +115,34 @@
                 {{ table.tableStatus ? 'Active' : 'Inactive' }}
               </span>
             </td>
+            <td>
+              <button type="button" (click)="editTable(table)">Edit</button>
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteTable(table.tableId)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && diningTables.length === 0">
+            <td colspan="6">No dining tables found.</td>
+          </tr>
+        </tbody><tbody>
+          <tr *ngFor="let table of diningTables">
+            <td>{{ table.tableId }}</td>
+            <td>{{ table.tableNumber }}</td>
+            <td>{{ table.seatingCapacity }}</td>
+            <td>{{ table.sectionName }}</td>
+            <td>
+  <span
+    [class.active-status]="table.tableStatus === 'true'"
+    [class.inactive-status]="table.tableStatus !== 'true'">
+    {{ table.tableStatus === 'true' ? 'Active' : 'Inactive' }}
+  </span>
+</td>
             <td>
               <button type="button" (click)="editTable(table)">Edit</button>
               <button

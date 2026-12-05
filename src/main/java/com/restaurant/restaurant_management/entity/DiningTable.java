@@ -23,9 +23,9 @@ public class DiningTable {
     public DiningTable() {
     }
 
-    public int getSeatingCapacity() {
-        return 0;
-    }
+    public Integer getSeatingCapacity() {
+    return seatingCapacity;
+}
 
     // Generate getters and setters
 
@@ -58,10 +58,10 @@ public class DiningTable {
     }
 
     public String getTableStatus() {
-        return tableStatus;
-    }
+    return tableStatus;
+}
 
-    public void setTableStatus(String tableStatus) {
-        this.tableStatus = tableStatus;
-    }
+public void setTableStatus(String tableStatus) {
+    this.tableStatus = tableStatus;
+}
 }

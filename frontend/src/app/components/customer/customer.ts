@@ -27,72 +27,77 @@ export class Customer implements OnInit {
   loading = false;
   errorMessage = '';
   successMessage = '';
+  saving = false;
 
-  constructor(private customerService: CustomerService) {}
+ constructor(private customerService: CustomerService) {}
 
   ngOnInit(): void {
     this.loadCustomers();
   }
 
-  loadCustomers(): void {
-    this.loading = true;
-    this.errorMessage = '';
+ loadCustomers(): void {
+  this.loading = true;
+  this.errorMessage = '';
 
-    this.customerService.getAllCustomers().subscribe({
-      next: (data) => {
-        this.customers = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load customers.';
-        this.loading = false;
-      }
-    });
-  }
-
+  this.customerService.getAllCustomers().subscribe({
+    next: (data) => {
+      this.customers = data;
+      this.loading = false;
+      this.cdr.detectChanges();
+    },
+    error: () => {
+      this.errorMessage = 'Unable to load customers.';
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  });
+}
   saveCustomer(): void {
-
-    if (!this.customerForm.customerName.trim() ||
-        !this.customerForm.phone.trim()) {
-      this.errorMessage = 'Customer name and phone are required.';
-      return;
-    }
-
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    if (this.editingCustomerId === null) {
-
-      this.customerService.createCustomer(this.customerForm).subscribe({
-        next: () => {
-          this.successMessage = 'Customer added successfully!';
-          this.resetForm();
-          this.loadCustomers();
-        },
-        error: (error) => {
-          this.errorMessage = error.error?.message ||
-            'Unable to add customer. Phone number may already exist.';
-        }
-      });
-
-    } else {
-
-      this.customerService.updateCustomer(
-        this.editingCustomerId,
-        this.customerForm
-      ).subscribe({
-        next: () => {
-          this.successMessage = 'Customer updated successfully!';
-          this.resetForm();
-          this.loadCustomers();
-        },
-        error: () => {
-          this.errorMessage = 'Unable to update customer.';
-        }
-      });
-
-    }
+  if (this.saving) {
+    return;
   }
+
+  if (
+    !this.customerForm.customerName.trim() ||
+    !this.customerForm.phone.trim()
+  ) {
+    this.errorMessage = 'Customer name and phone are required.';
+    this.successMessage = '';
+    return;
+  }
+
+  this.errorMessage = '';
+  this.successMessage = '';
+  this.saving = true;
+
+  const isEditing = this.editingCustomerId !== null;
+
+  const request = isEditing
+    ? this.customerService.updateCustomer(
+        this.editingCustomerId!,
+        this.customerForm
+      )
+    : this.customerService.createCustomer(this.customerForm);
+
+  request.subscribe({
+    next: () => {
+      this.successMessage = isEditing
+        ? 'Customer updated successfully!'
+        : 'Customer added successfully!';
+
+      this.saving = false;
+      this.resetForm();
+      this.loadCustomers();
+    },
+
+    error: (error) => {
+      this.saving = false;
+      this.errorMessage =
+        error.error?.message || 'Unable to save customer.';
+    }
+  });
+}
+
 
   editCustomer(customer: any): void {
     this.editingCustomerId = customer.customerId;
