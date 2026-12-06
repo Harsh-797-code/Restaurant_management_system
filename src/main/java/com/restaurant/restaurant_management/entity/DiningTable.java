@@ -23,9 +23,9 @@ public class DiningTable {
     public DiningTable() {
     }
 
-    public int getSeatingCapacity() {
-        return 0;
-    }
+    public Integer getSeatingCapacity() {
+    return seatingCapacity;
+}
 
     // Generate getters and setters
 

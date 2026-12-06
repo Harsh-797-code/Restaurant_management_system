@@ -1,0 +1,234 @@
+
+<div class="menu-item-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Menu Item Management</h1>
+      <p>Add and manage restaurant menu items</p>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <!-- Menu Item Form -->
+  <div class="form-card">
+
+    <h2>
+      {{ editingMenuItemId === null ? 'Add New Menu Item' : 'Edit Menu Item' }}
+    </h2>
+
+    <form (ngSubmit)="saveMenuItem()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Item Code *</label>
+          <input
+            type="text"
+            name="itemCode"
+            [(ngModel)]="itemForm.itemCode"
+            placeholder="Example: FD001"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input
+            type="text"
+            name="itemName"
+            [(ngModel)]="itemForm.itemName"
+            placeholder="Enter item name"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Category *</label>
+          <select
+            name="categoryId"
+            [(ngModel)]="itemForm.category.categoryId"
+            required>
+
+            <option [ngValue]="0">Select Category</option>
+
+            <option
+              *ngFor="let category of categories"
+              [ngValue]="category.categoryId">
+              {{ category.categoryName }}
+            </option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Price *</label>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="itemForm.price"
+            placeholder="Enter price"
+            min="0.01"
+            step="0.01"
+            required>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input
+              type="checkbox"
+              name="dietaryLabel"
+              [(ngModel)]="itemForm.dietaryLabel">
+            Vegetarian
+          </label>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input
+              type="checkbox"
+              name="availabilityStatus"
+              [(ngModel)]="itemForm.availabilityStatus">
+            Available
+          </label>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button type="submit" class="save-btn">
+          {{ editingMenuItemId === null ? 'Add Menu Item' : 'Update Menu Item' }}
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          *ngIf="editingMenuItemId !== null"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- Menu Item List -->
+  <div class="list-card">
+
+    <div class="list-header">
+
+      <h2>Menu Item List</h2>
+
+      <div class="filter-box">
+
+        <select
+          name="filterCategory"
+          [(ngModel)]="selectedCategoryId">
+
+          <option value="">All Categories</option>
+
+          <option
+            *ngFor="let category of categories"
+            [value]="category.categoryId">
+            {{ category.categoryName }}
+          </option>
+
+        </select>
+
+        <button type="button" (click)="filterByCategory()">
+          Filter
+        </button>
+
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="selectedCategoryId = ''; loadMenuItems()">
+          Reset
+        </button>
+
+      </div>
+
+    </div>
+
+    <div *ngIf="loading" class="message">
+      Loading menu items...
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Item Code</th>
+            <th>Item Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Dietary Label</th>
+            <th>Availability</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of menuItems">
+
+            <td>{{ item.menuItemId }}</td>
+            <td>{{ item.itemCode }}</td>
+            <td>{{ item.itemName }}</td>
+            <td>{{ item.category?.categoryName || '-' }}</td>
+            <td>{{ item.price | currency:'INR':'symbol':'1.2-2' }}</td>
+
+            <td>
+              {{ item.dietaryLabel ? 'Vegetarian' : 'Non-Vegetarian' }}
+            </td>
+
+            <td>
+              {{ item.availabilityStatus ? 'Available' : 'Unavailable' }}
+            </td>
+
+            <td class="action-buttons">
+
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="editMenuItem(item)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteMenuItem(item.menuItemId)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!loading && menuItems.length === 0">
+            <td colspan="8" class="empty-message">
+              No menu items available.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

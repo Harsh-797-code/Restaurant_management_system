@@ -1,0 +1,45 @@
+<div class="dashboard-container">
+
+  <div class="dashboard-header">
+    <div>
+      <h1>Restaurant Dashboard</h1>
+      <p>Overview of your restaurant management system</p>
+    </div>
+    <button class="refresh-btn" (click)="loadDashboardData()">
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Loading dashboard...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <h3>Total Reservations</h3>
+      <p>{{ totalReservations }}</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Today's Reservations</h3>
+      <p>{{ todayReservations }}</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Total Dining Tables</h3>
+      <p>{{ totalTables }}</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Active Tables</h3>
+      <p>{{ activeTables }}</p>
+    </div>
+
+  </div>
+
+</div>

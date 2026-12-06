@@ -26,10 +26,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleGeneralError(
-            Exception ex) {
+public ResponseEntity<Map<String, String>> handleGeneralError(
+        Exception ex) {
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "An unexpected server error occurred"));
-    }
+    ex.printStackTrace();
+
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(Map.of("error", ex.getMessage() != null
+                    ? ex.getMessage()
+                    : "Unknown server error"));
+}
 }

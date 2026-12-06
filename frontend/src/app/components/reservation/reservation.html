@@ -1,0 +1,208 @@
+
+<div class="reservation-management">
+
+  <h2>Reservation Management</h2>
+  <p class="subtitle">Create and manage restaurant reservations.</p>
+
+  <div class="form-container">
+    <h3>
+      {{ editingReservationId === null ? 'Create New Reservation' : 'Update Reservation' }}
+    </h3>
+
+    <form (ngSubmit)="saveReservation()">
+
+      <div class="form-group">
+        <label>Customer</label>
+        <select
+          name="customer"
+          [(ngModel)]="reservationForm.customer.customerId"
+          [disabled]="editingReservationId !== null"
+          required
+        >
+          <option [ngValue]="0">Select Customer</option>
+          <option *ngFor="let customer of customers"
+                  [ngValue]="customer.customerId">
+            {{ customer.customerName }} - {{ customer.phone }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Dining Table</label>
+        <select
+          name="diningTable"
+          [(ngModel)]="reservationForm.diningTable.tableId"
+          [disabled]="editingReservationId !== null"
+          required
+        >
+          <option [ngValue]="0">Select Dining Table</option>
+          <option *ngFor="let table of diningTables"
+                  [ngValue]="table.tableId"
+                  [disabled]="!table.tableStatus">
+            {{ table.tableNumber }} - {{ table.sectionName }}
+            (Capacity: {{ table.seatingCapacity }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Reservation Date</label>
+        <input
+          type="date"
+          name="reservationDate"
+          [(ngModel)]="reservationForm.reservationDate"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Time</label>
+          <input
+            type="time"
+            name="startTime"
+            [(ngModel)]="reservationForm.startTime"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>End Time</label>
+          <input
+            type="time"
+            name="endTime"
+            [(ngModel)]="reservationForm.endTime"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Number of Guests</label>
+        <input
+          type="number"
+          name="guestCount"
+          [(ngModel)]="reservationForm.guestCount"
+          min="1"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Special Request</label>
+        <textarea
+          name="specialRequest"
+          [(ngModel)]="reservationForm.specialRequest"
+          rows="3"
+          placeholder="Enter any special requests..."
+        ></textarea>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" [disabled]="loading">
+          {{ editingReservationId === null ? 'Create Reservation' : 'Update Reservation' }}
+        </button>
+
+        <button
+          type="button"
+          *ngIf="editingReservationId !== null"
+          class="cancel-btn"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+    <p class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+  </div>
+
+  <div class="list-container">
+
+    <div class="list-header">
+      <h3>Reservations</h3>
+      <button type="button" (click)="loadReservations()">Refresh</button>
+    </div>
+
+    <p *ngIf="loading">Loading reservations...</p>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Table</th>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Guests</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let reservation of reservations">
+            <td>{{ reservation.reservationId }}</td>
+            <td>{{ reservation.customer?.customerName }}</td>
+            <td>{{ reservation.diningTable?.tableNumber }}</td>
+            <td>{{ reservation.reservationDate }}</td>
+            <td>{{ reservation.startTime }}</td>
+            <td>{{ reservation.endTime }}</td>
+            <td>{{ reservation.guestCount }}</td>
+            <td>{{ reservation.status }}</td>
+
+            <td class="actions">
+              <button
+                type="button"
+                (click)="editReservation(reservation)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="checkin-btn"
+                *ngIf="reservation.status === 'BOOKED'"
+                (click)="checkInReservation(reservation.reservationId)"
+              >
+                Check In
+              </button>
+
+              <button
+                type="button"
+                class="cancel-btn"
+                *ngIf="reservation.status === 'BOOKED'"
+                (click)="cancelReservation(reservation.reservationId)"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteReservation(reservation.reservationId)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && reservations.length === 0">
+            <td colspan="9">No reservations found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
