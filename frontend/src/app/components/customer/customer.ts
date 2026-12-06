@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Customer as CustomerService } from '../../services/customer';
@@ -29,7 +29,8 @@ export class Customer implements OnInit {
   successMessage = '';
   saving = false;
 
- constructor(private customerService: CustomerService) {}
+ constructor(private customerService: CustomerService,
+  private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadCustomers();

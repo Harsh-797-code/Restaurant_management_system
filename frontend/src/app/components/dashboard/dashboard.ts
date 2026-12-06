@@ -1,7 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Reservation } from '../../services/reservation';
 import { DiningTable } from '../../services/dining-table';
 import { CommonModule } from '@angular/common';
+import { forkJoin } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
@@ -21,7 +24,8 @@ export class Dashboard implements OnInit {
 
   constructor(
     private reservationService: Reservation,
-    private tableService: DiningTable
+    private tableService: DiningTable,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -40,41 +44,28 @@ export class Dashboard implements OnInit {
       String(today.getDate()).padStart(2, '0')
     ].join('-');
 
-    this.reservationService.getAllReservations().subscribe({
-      next: (reservations) => {
-        this.totalReservations = reservations.length;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load reservations.';
-      }
-    });
-
-    this.reservationService.getReservationsByDate(date).subscribe({
-      next: (reservations) => {
-        this.todayReservations = reservations.length;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load today’s reservations.';
-      }
-    });
-
-    this.tableService.getAllTables().subscribe({
-      next: (tables) => {
-        this.totalTables = tables.length;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load dining tables.';
-      }
-    });
-
-    this.tableService.getActiveTables().subscribe({
-      next: (tables) => {
-        this.activeTables = tables.length;
+    forkJoin({
+      allReservations: this.reservationService.getAllReservations(),
+      todayReservations: this.reservationService.getReservationsByDate(date),
+      allTables: this.tableService.getAllTables(),
+      activeTables: this.tableService.getActiveTables()
+    })
+    .pipe(
+      finalize(() => {
         this.loading = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
+      next: (data) => {
+        this.totalReservations = data.allReservations.length;
+        this.todayReservations = data.todayReservations.length;
+        this.totalTables = data.allTables.length;
+        this.activeTables = data.activeTables.length;
       },
-      error: () => {
-        this.errorMessage = 'Unable to load active tables.';
-        this.loading = false;
+      error: (error) => {
+        console.error('Dashboard loading error:', error);
+        this.errorMessage = 'Unable to load dashboard data. Please check the backend.';
       }
     });
   }

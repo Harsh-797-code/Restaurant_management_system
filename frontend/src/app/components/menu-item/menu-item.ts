@@ -1,7 +1,7 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { MenuItem as MenuItemService } from '../../services/menu-item';
 import { MenuCategory as MenuCategoryService } from '../../services/menu-category';
 
@@ -36,9 +36,10 @@ export class MenuItem implements OnInit {
   successMessage = '';
 
   constructor(
-    private menuItemService: MenuItemService,
-    private categoryService: MenuCategoryService
-  ) {}
+  private menuItemService: MenuItemService,
+  private categoryService: MenuCategoryService,
+  private cdr: ChangeDetectorRef
+) {}
 
   ngOnInit(): void {
     this.loadCategories();
@@ -57,20 +58,31 @@ export class MenuItem implements OnInit {
   }
 
   loadMenuItems(): void {
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading = true;
+  this.errorMessage = '';
+  this.cdr.markForCheck();
 
-    this.menuItemService.getAllMenuItems().subscribe({
+  this.menuItemService.getAllMenuItems()
+    .pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    )
+    .subscribe({
       next: (data) => {
-        this.menuItems = data;
-        this.loading = false;
+        this.menuItems = Array.isArray(data) ? data : [];
+        console.log('MENU ITEMS LOADED:', this.menuItems);
+        this.cdr.markForCheck();
       },
-      error: () => {
+      error: (error) => {
+        console.error('ERROR LOADING MENU ITEMS:', error);
+        this.menuItems = [];
         this.errorMessage = 'Unable to load menu items.';
-        this.loading = false;
+        this.cdr.markForCheck();
       }
     });
-  }
+}
 
   saveMenuItem(): void {
 
@@ -156,28 +168,36 @@ export class MenuItem implements OnInit {
   }
 
   filterByCategory(): void {
-
-    if (!this.selectedCategoryId) {
-      this.loadMenuItems();
-      return;
-    }
-
-    this.loading = true;
-    this.errorMessage = '';
-
-    this.menuItemService.getMenuItemsByCategory(
-      Number(this.selectedCategoryId)
-    ).subscribe({
-      next: (data) => {
-        this.menuItems = data;
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to filter menu items.';
-        this.loading = false;
-      }
-    });
+  if (!this.selectedCategoryId) {
+    this.loadMenuItems();
+    return;
   }
+
+  this.loading = true;
+  this.errorMessage = '';
+  this.cdr.markForCheck();
+
+  this.menuItemService.getMenuItemsByCategory(
+    Number(this.selectedCategoryId)
+  )
+  .pipe(
+    finalize(() => {
+      this.loading = false;
+      this.cdr.markForCheck();
+    })
+  )
+  .subscribe({
+    next: (data) => {
+      this.menuItems = Array.isArray(data) ? data : [];
+      this.cdr.markForCheck();
+    },
+    error: (error) => {
+      console.error('Error filtering menu items:', error);
+      this.errorMessage = 'Unable to filter menu items.';
+      this.cdr.markForCheck();
+    }
+  });
+}
 
   resetForm(): void {
 

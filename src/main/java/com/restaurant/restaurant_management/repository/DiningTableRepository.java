@@ -5,9 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface DiningTableRepository extends JpaRepository<DiningTable, Long> {
-
-    boolean existsByTableNumber(String tableNumber);
+public interface DiningTableRepository
+        extends JpaRepository<DiningTable, Long> {
 
     List<DiningTable> findByTableStatus(String status);
+
 }

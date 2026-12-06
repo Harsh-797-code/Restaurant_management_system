@@ -4,6 +4,7 @@ package com.restaurant.restaurant_management.service;
 import com.restaurant.restaurant_management.entity.DiningTable;
 import com.restaurant.restaurant_management.entity.Reservation;
 import com.restaurant.restaurant_management.repository.ReservationRepository;
+import com.restaurant.restaurant_management.repository.DiningTableRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -13,9 +14,13 @@ import java.util.List;
 public class ReservationService {
 
     private final ReservationRepository repository;
+    private final DiningTableRepository diningTableRepository;
 
-    public ReservationService(ReservationRepository repository) {
+    public ReservationService(
+            ReservationRepository repository,
+            DiningTableRepository diningTableRepository) {
         this.repository = repository;
+        this.diningTableRepository = diningTableRepository;
     }
 
     // Get all reservations
@@ -26,27 +31,33 @@ public class ReservationService {
     // Create a new reservation
     public Reservation createReservation(Reservation reservation) {
 
-        // Check whether reservation is provided
         if (reservation == null) {
             throw new RuntimeException("Reservation cannot be null");
         }
 
-        // Check dining table
-        DiningTable table = reservation.getDiningTable();
+        // Fetch the actual dining table from the database
+        DiningTable selectedTable = reservation.getDiningTable();
 
-        if (table == null) {
+        if (selectedTable == null || selectedTable.getTableId() == null) {
             throw new RuntimeException("Dining table must be selected");
         }
 
+        DiningTable table = diningTableRepository
+                .findById(selectedTable.getTableId())
+                .orElseThrow(() ->
+                        new RuntimeException("Dining table not found"));
+
         // Check whether table is active
         if (!"true".equalsIgnoreCase(table.getTableStatus())) {
-    throw new RuntimeException("Table is inactive");
-}
+            throw new RuntimeException("Table is inactive");
+        }
+
+        // Attach the actual database entity
+        reservation.setDiningTable(table);
 
         // Check guest count
         if (reservation.getGuestCount() == null ||
                 reservation.getGuestCount() <= 0) {
-
             throw new RuntimeException(
                     "Guest count must be greater than zero");
         }
@@ -67,7 +78,6 @@ public class ReservationService {
                 reservation.getEndTime() == null ||
                 !reservation.getEndTime().isAfter(
                         reservation.getStartTime())) {
-
             throw new RuntimeException("Invalid reservation time");
         }
 
@@ -85,16 +95,13 @@ public class ReservationService {
             throw new RuntimeException("Table already reserved");
         }
 
-        // Set reservation status
         reservation.setStatus("BOOKED");
 
-        // Save reservation
         return repository.save(reservation);
     }
 
     // Get reservation by ID
     public Reservation getReservationById(Long id) {
-
         return repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Reservation not found"));
@@ -108,7 +115,6 @@ public class ReservationService {
 
         if (reservation.getGuestCount() == null ||
                 reservation.getGuestCount() <= 0) {
-
             throw new RuntimeException(
                     "Guest count must be greater than zero");
         }
@@ -117,7 +123,6 @@ public class ReservationService {
                 reservation.getEndTime() == null ||
                 !reservation.getEndTime().isAfter(
                         reservation.getStartTime())) {
-
             throw new RuntimeException("Invalid reservation time");
         }
 
@@ -136,17 +141,13 @@ public class ReservationService {
 
     // Cancel reservation
     public Reservation cancelReservation(Long id) {
-
         Reservation existing = getReservationById(id);
-
         existing.setStatus("CANCELLED");
-
         return repository.save(existing);
     }
 
     // Check-in customer
     public Reservation checkIn(Long id) {
-
         Reservation existing = getReservationById(id);
 
         if (!"BOOKED".equalsIgnoreCase(existing.getStatus())) {
@@ -155,22 +156,18 @@ public class ReservationService {
         }
 
         existing.setStatus("CHECKED_IN");
-
         return repository.save(existing);
     }
 
     // Delete reservation
     public void deleteReservation(Long id) {
-
         Reservation existing = getReservationById(id);
-
         repository.delete(existing);
     }
 
     // Get reservations by date
     public List<Reservation> getReservationsByDate(
             java.time.LocalDate date) {
-
         return repository.findByReservationDate(date);
     }
 }

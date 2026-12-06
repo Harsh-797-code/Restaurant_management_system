@@ -1,5 +1,5 @@
-
-import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Reservation as ReservationService } from '../../services/reservation';
@@ -34,11 +34,12 @@ export class Reservation implements OnInit {
   errorMessage = '';
   successMessage = '';
 
-  constructor(
-    private reservationService: ReservationService,
-    private customerService: CustomerService,
-    private diningTableService: DiningTableService
-  ) {}
+ constructor(
+  private reservationService: ReservationService,
+  private customerService: CustomerService,
+  private diningTableService: DiningTableService,
+  private cdr: ChangeDetectorRef
+) {}
 
   ngOnInit(): void {
     this.loadReservations();
@@ -47,32 +48,50 @@ export class Reservation implements OnInit {
   }
 
   loadReservations(): void {
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading = true;
+  this.errorMessage = '';
+  this.cdr.markForCheck();
 
-    this.reservationService.getAllReservations().subscribe({
+  this.reservationService.getAllReservations()
+    .pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    )
+    .subscribe({
       next: (data) => {
-        this.reservations = data;
-        this.loading = false;
+        this.reservations = Array.isArray(data) ? data : [];
+        console.log('RESERVATIONS LOADED:', this.reservations);
+        this.cdr.markForCheck();
       },
-      error: () => {
+      error: (error) => {
+        console.error('ERROR LOADING RESERVATIONS:', error);
+        this.reservations = [];
         this.errorMessage = 'Unable to load reservations.';
-        this.loading = false;
+        this.cdr.markForCheck();
       }
     });
-  }
+}
 
   loadCustomers(): void {
-    this.customerService.getAllCustomers().subscribe({
-      next: (data) => {
-        this.customers = data;
-      },
-      error: () => {
-        this.errorMessage = 'Unable to load customers.';
-      }
-    });
-  }
+  this.customerService.getAllCustomers().subscribe({
+    next: (data) => {
+      this.customers = Array.isArray(data) ? data : [];
 
+      console.log('CUSTOMERS LOADED:', this.customers);
+      console.log('CUSTOMER COUNT:', this.customers.length);
+
+      this.cdr.detectChanges();
+    },
+    error: (error) => {
+      console.error('ERROR LOADING CUSTOMERS:', error);
+      this.customers = [];
+      this.errorMessage = 'Unable to load customers.';
+      this.cdr.detectChanges();
+    }
+  });
+}
   loadDiningTables(): void {
     this.diningTableService.getAllTables().subscribe({
       next: (data) => {

@@ -21,18 +21,14 @@ public class DiningTableService {
 
     public DiningTable createTable(DiningTable table) {
 
-    if (table.getSeatingCapacity() <= 0) {
-        throw new RuntimeException(
-                "Seating capacity must be greater than zero");
-    }
+        if (table.getSeatingCapacity() <= 0) {
 
-    if (repository.existsByTableNumber(table.getTableNumber())) {
-        throw new RuntimeException(
-                "Table number already exists. Please use another number.");
-    }
+            throw new RuntimeException(
+                    "Seating capacity must be greater than zero");
+        }
 
-    return repository.save(table);
-}
+        return repository.save(table);
+    }
 
     public DiningTable getTableById(Long id) {
         return repository.findById(id)
@@ -66,6 +62,6 @@ public class DiningTableService {
     }
     // Get all active dining tables
     public List<DiningTable> getActiveTables() {
-    return repository.findByTableStatus("true");
-}
+        return repository.findByTableStatus("ACTIVE");
+    }
 }

@@ -2,77 +2,106 @@
 <div class="table-management">
 
   <h2>Dining Table Management</h2>
-  <p class="subtitle">Add, update and manage restaurant dining tables.</p>
+  <p class="subtitle">
+    Add, update and manage restaurant dining tables.
+  </p>
 
+  <!-- Add / Update Form -->
   <div class="form-container">
-    <h3>{{ editingTableId === null ? 'Add New Dining Table' : 'Update Dining Table' }}</h3>
 
-    <form (ngSubmit)="saveTable()">
+    <h3>
+      {{ editingTableId === null ? 'Add New Dining Table' : 'Update Dining Table' }}
+    </h3>
+
+    <form (ngSubmit)="saveTable()" #tableNgForm="ngForm" (input)="successMessage = ''">
 
       <div class="form-group">
-        <label>Table Number</label>
+        <label for="tableNumber">Table Number</label>
         <input
+          id="tableNumber"
           type="text"
           name="tableNumber"
           [(ngModel)]="tableForm.tableNumber"
           placeholder="Enter table number"
           required
+          #tableNumber="ngModel"
         />
+
+        <small class="error-message"
+          *ngIf="tableNumber.invalid && tableNumber.touched">
+          Please enter a table number.
+        </small>
       </div>
 
       <div class="form-group">
-        <label>Seating Capacity</label>
+        <label for="seatingCapacity">Seating Capacity</label>
         <input
+          id="seatingCapacity"
           type="number"
           name="seatingCapacity"
           [(ngModel)]="tableForm.seatingCapacity"
           min="1"
           required
+          #seatingCapacity="ngModel"
         />
+
+        <small class="error-message"
+          *ngIf="seatingCapacity.invalid && seatingCapacity.touched">
+          Seating capacity must be at least 1.
+        </small>
       </div>
 
       <div class="form-group">
-        <label>Section Name</label>
+        <label for="sectionName">Section Name</label>
         <input
+          id="sectionName"
           type="text"
           name="sectionName"
           [(ngModel)]="tableForm.sectionName"
           placeholder="e.g. Indoor, Outdoor, VIP"
           required
+          #sectionName="ngModel"
         />
+
+        <small class="error-message"
+          *ngIf="sectionName.invalid && sectionName.touched">
+          Please enter a section name.
+        </small>
       </div>
 
       <div class="form-group checkbox-group">
         <input
-          type="checkbox"
           id="tableStatus"
+          type="checkbox"
           name="tableStatus"
           [(ngModel)]="tableForm.tableStatus"
         />
+
         <label for="tableStatus">Active Table</label>
       </div>
 
       <div class="button-group">
-        <button type="submit" class="save-btn" [disabled]="saving">
-  {{
-    saving
-      ? 'Saving...'
-      : (editingTableId === null ? 'Add Table' : 'Update Table')
-  }}
-</button>
+        <button
+          type="submit"
+          [disabled]="saving || tableNgForm.invalid">
+          {{ saving
+            ? 'Saving...'
+            : (editingTableId === null ? 'Add Table' : 'Update Table') }}
+        </button>
 
         <button
           type="button"
           *ngIf="editingTableId !== null"
           class="cancel-btn"
-          (click)="cancelEdit()"
-        >
+          [disabled]="saving"
+          (click)="cancelEdit()">
           Cancel
         </button>
       </div>
 
     </form>
 
+    <!-- Success and Error Messages -->
     <p class="success-message" *ngIf="successMessage">
       {{ successMessage }}
     </p>
@@ -80,18 +109,28 @@
     <p class="error-message" *ngIf="errorMessage">
       {{ errorMessage }}
     </p>
+
   </div>
 
+  <!-- Dining Tables List -->
   <div class="list-container">
+
     <div class="list-header">
       <h3>Dining Tables</h3>
-      <button type="button" (click)="loadTables()">Refresh</button>
+
+      <button
+        type="button"
+        (click)="loadTables()"
+        [disabled]="loading">
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
     </div>
 
     <p *ngIf="loading">Loading dining tables...</p>
 
     <div class="table-responsive">
       <table>
+
         <thead>
           <tr>
             <th>ID</th>
@@ -104,64 +143,55 @@
         </thead>
 
         <tbody>
+
           <tr *ngFor="let table of diningTables">
+
             <td>{{ table.tableId }}</td>
+
             <td>{{ table.tableNumber }}</td>
+
             <td>{{ table.seatingCapacity }}</td>
+
             <td>{{ table.sectionName }}</td>
+
             <td>
-              <span [class.active-status]="table.tableStatus"
-                    [class.inactive-status]="!table.tableStatus">
+              <span
+                [class.active-status]="table.tableStatus"
+                [class.inactive-status]="!table.tableStatus">
                 {{ table.tableStatus ? 'Active' : 'Inactive' }}
               </span>
             </td>
-            <td>
-              <button type="button" (click)="editTable(table)">Edit</button>
+
+            <td class="action-buttons">
+
+              <button
+                type="button"
+                (click)="editTable(table)">
+                Edit
+              </button>
+
               <button
                 type="button"
                 class="delete-btn"
-                (click)="deleteTable(table.tableId)"
-              >
+                (click)="deleteTable(table.tableId)">
                 Delete
               </button>
+
             </td>
+
           </tr>
 
           <tr *ngIf="!loading && diningTables.length === 0">
-            <td colspan="6">No dining tables found.</td>
-          </tr>
-        </tbody><tbody>
-          <tr *ngFor="let table of diningTables">
-            <td>{{ table.tableId }}</td>
-            <td>{{ table.tableNumber }}</td>
-            <td>{{ table.seatingCapacity }}</td>
-            <td>{{ table.sectionName }}</td>
-            <td>
-  <span
-    [class.active-status]="table.tableStatus === 'true'"
-    [class.inactive-status]="table.tableStatus !== 'true'">
-    {{ table.tableStatus === 'true' ? 'Active' : 'Inactive' }}
-  </span>
-</td>
-            <td>
-              <button type="button" (click)="editTable(table)">Edit</button>
-              <button
-                type="button"
-                class="delete-btn"
-                (click)="deleteTable(table.tableId)"
-              >
-                Delete
-              </button>
+            <td colspan="6" class="empty-message">
+              No dining tables found.
             </td>
           </tr>
 
-          <tr *ngIf="!loading && diningTables.length === 0">
-            <td colspan="6">No dining tables found.</td>
-          </tr>
         </tbody>
+
       </table>
     </div>
+
   </div>
 
 </div>
-

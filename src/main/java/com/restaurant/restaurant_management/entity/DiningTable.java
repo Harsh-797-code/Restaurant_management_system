@@ -58,10 +58,10 @@ public class DiningTable {
     }
 
     public String getTableStatus() {
-    return tableStatus;
-}
+        return tableStatus;
+    }
 
-public void setTableStatus(String tableStatus) {
-    this.tableStatus = tableStatus;
-}
+    public void setTableStatus(String tableStatus) {
+        this.tableStatus = tableStatus;
+    }
 }
